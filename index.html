@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tower Heist</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect fill='%23000' width='32' height='32'/%3E%3Ctext x='4' y='24' fill='%2339ff74' font-size='22' font-family='monospace'%3E%E3%82%A6%3C/text%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <canvas id="rain" aria-hidden="true"></canvas>
+    <div class="vignette" aria-hidden="true"></div>
+    <div class="red-wash" aria-hidden="true"></div>
+    <div class="power-line" aria-hidden="true"></div>
+    <div class="glitch" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+
+    <main class="stage">
+      <section class="panel active" id="screen-title">
+        <div class="title-block">
+          <p class="kicker">TOWER HEIST</p>
+          <button id="start-btn" type="button">START HEIST</button>
+        </div>
+      </section>
+
+      <section class="panel" id="screen-load">
+        <div class="glass load-card">
+          <p class="kicker">SECURE LINK</p>
+          <div id="load-log" class="load-log"></div>
+          <div class="meter" aria-hidden="true"><div id="load-fill" class="meter-fill"></div></div>
+          <p id="load-pct" class="pct">0%</p>
+        </div>
+      </section>
+
+      <section class="panel" id="screen-login">
+        <form class="glass login-card" id="login-form" autocomplete="off">
+          <p class="kicker">IDENTITY CHECK</p>
+          <h1>SIGN IN</h1>
+          <p class="callsign">CLEARANCE ID<strong>agentwalter</strong></p>
+          <label>
+            OPERATOR
+            <input id="user-input" name="operator" autocomplete="off" autocapitalize="off" spellcheck="false" />
+          </label>
+          <label>
+            PASSWORD
+            <input id="pass-input" name="secret" type="password" autocomplete="new-password" spellcheck="false" />
+            <span class="pass-hint">DoB</span>
+          </label>
+          <p id="login-error" class="form-error" aria-live="polite"></p>
+          <button type="submit">SIGN IN</button>
+        </form>
+      </section>
+
+      <section class="panel" id="screen-captcha">
+        <div class="human-card" id="human-card">
+          <div class="human-head">
+            <p class="human-brand">Verify you are human</p>
+            <h2 id="captcha-prompt">Select all squares with traffic lights</h2>
+            <p id="captcha-error" class="human-error" aria-live="polite"></p>
+          </div>
+          <div id="captcha-grid" class="human-grid"></div>
+          <div class="human-foot">
+            <span id="captcha-note" class="human-note">HUMAN CHECK</span>
+            <button id="captcha-verify" type="button">VERIFY</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" id="screen-welcome">
+        <div class="glass welcome-card">
+          <p class="kicker">ACCESS GRANTED</p>
+          <h1>WELCOME, AGENT WALTER</h1>
+          <div class="meter" aria-hidden="true"><div id="welcome-fill" class="meter-fill"></div></div>
+          <p id="welcome-status" class="status">loading workstation</p>
+        </div>
+      </section>
+
+      <section class="panel" id="screen-terminal">
+        <div class="crt" id="crt">
+          <div class="crt-bar"><span></span><span></span><span></span>TOWER // NODE 07</div>
+          <div id="term-log" class="term-log"></div>
+          <p id="term-hint" class="term-hint">FIND AND TYPE THE COMMAND</p>
+          <form id="term-form" class="term-form" autocomplete="off">
+            <span class="prompt">&gt;</span>
+            <input id="term-input" autocomplete="off" autocapitalize="off" spellcheck="false" disabled />
+          </form>
+          <div id="init-block" class="init-block">
+            <p>INITIALIZING</p>
+            <div class="meter" aria-hidden="true"><div id="init-fill" class="meter-fill"></div></div>
+            <p id="init-pct" class="pct">0%</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" id="screen-reveal">
+        <div class="reveal">
+          <div id="finale-place">
+            <p class="kicker">LOCATION</p>
+            <h1>YELLOW LEGOS</h1>
+            <p class="reveal-sub">marker locked</p>
+            <p id="countdown" class="countdown" aria-live="polite">3</p>
+          </div>
+          <h1 id="finale-luck" class="luck" hidden>GOODLUCK</h1>
+          <h1 id="finale-secret" class="secret-line" hidden>YOU WERE NEVER SUPPOSED TO FIND THIS</h1>
+          <h1 id="finale-done" hidden>HACK FINISHED</h1>
+        </div>
+      </section>
+    </main>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
