@@ -36,6 +36,9 @@ const cues = {
   tick() {
     beep(720, 0.025, "square", 0.015, 0);
   },
+  key() {
+    beep(220 + Math.random() * 260, 0.016, "square", 0.014, 0);
+  },
   ok() {
     beep(660, 0.06, "square", 0.03, 0);
     beep(880, 0.09, "square", 0.03, 0.07);

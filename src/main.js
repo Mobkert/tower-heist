@@ -45,6 +45,7 @@ let round = "light";
 let tiles = [];
 let flowStarted = false;
 let awaitingReady = false;
+let loginMisses = 0;
 let matrix;
 
 function wait(ms) {
@@ -244,15 +245,86 @@ async function onVerify() {
   runWelcome();
 }
 
+function withCaret(el) {
+  el.replaceChildren();
+  const text = document.createElement("span");
+  text.className = "typed";
+  const caret = document.createElement("span");
+  caret.className = "caret";
+  caret.setAttribute("aria-hidden", "true");
+  el.append(text, caret);
+  return text;
+}
+
+function dropCaret(el) {
+  el.querySelector(":scope > .caret")?.remove();
+}
+
+async function writeChars(textEl, text, pace, alive, scroller) {
+  for (const ch of text) {
+    if (alive && !alive()) return;
+    textEl.textContent += ch;
+    if (scroller) scroller.scrollTop = scroller.scrollHeight;
+    play("key");
+    await wait(ch === " " ? pace * 0.65 : pace);
+  }
+}
+
 async function typeLine(container, text, className) {
   const line = document.createElement("div");
   line.className = className ? `term-line ${className}` : "term-line";
   container.append(line);
-  for (const ch of text) {
-    line.textContent += ch;
-    container.scrollTop = container.scrollHeight;
-    await wait(text.length > 40 ? 14 : 18);
-  }
+  const typed = withCaret(line);
+  await writeChars(typed, text, text.length > 40 ? 14 : 18, null, container);
+  dropCaret(line);
+}
+
+async function typeText(el, text, pace = 72) {
+  const typed = withCaret(el);
+  await writeChars(typed, text, pace);
+  dropCaret(el);
+}
+
+function lineWriter() {
+  let chain = Promise.resolve();
+  return {
+    push(container, text, className) {
+      chain = chain.then(async () => {
+        const line = document.createElement("div");
+        if (className) line.className = className;
+        container.append(line);
+        const typed = withCaret(line);
+        await writeChars(typed, text, 36, null, container);
+        dropCaret(line);
+      });
+    },
+    finished() {
+      return chain;
+    },
+  };
+}
+
+function typeStatus(el, text, token) {
+  const id = ++token.current;
+  const typed = withCaret(el);
+  return (async () => {
+    await writeChars(typed, text, 36, () => token.current === id);
+    if (token.current === id) dropCaret(el);
+  })();
+}
+
+async function typeIntro() {
+  await typeText($("title-kicker"), "TOWER HEIST", 85);
+  await wait(220);
+  await typeText($("start-label"), "START HACK", 85);
+}
+
+function wireKeyNoise(input) {
+  input.addEventListener("keydown", (event) => {
+    if (event.metaKey || event.ctrlKey || event.altKey) return;
+    if (event.key === "Enter" || event.key === "Tab") return;
+    if (event.key.length === 1 || event.key === "Backspace") play("key");
+  });
 }
 
 async function runBreach() {
@@ -267,17 +339,16 @@ async function runBreach() {
     [0.88, "channel open"],
   ];
   let next = 0;
+  const writer = lineWriter();
   await runMeter(BREACH_MS, (t) => {
     $("load-fill").style.transform = `scaleX(${t})`;
     $("load-pct").textContent = `${Math.floor(t * 100)}%`;
     while (next < marks.length && t >= marks[next][0]) {
-      const line = document.createElement("div");
-      line.className = "line-in";
-      line.textContent = marks[next][1];
-      log.append(line);
+      writer.push(log, marks[next][1]);
       next += 1;
     }
   });
+  await writer.finished();
   $("load-fill").style.transform = "scaleX(1)";
   $("load-pct").textContent = "100%";
   await wait(400);
@@ -292,13 +363,16 @@ async function runWelcome() {
     [0.72, "opening the terminal"],
   ];
   let next = 0;
+  const token = { current: 0 };
+  let pending = Promise.resolve();
   await runMeter(WELCOME_MS, (t) => {
     $("welcome-fill").style.transform = `scaleX(${t})`;
     while (next < marks.length && t >= marks[next][0]) {
-      $("welcome-status").textContent = marks[next][1];
+      pending = typeStatus($("welcome-status"), marks[next][1], token);
       next += 1;
     }
   });
+  await pending;
   show("screen-terminal");
   runTerminal();
 }
@@ -339,18 +413,16 @@ async function startInit() {
     [0.9, "rendering the location"],
   ];
   let next = 0;
+  const writer = lineWriter();
   await runMeter(INIT_MS, (t) => {
     $("init-fill").style.transform = `scaleX(${t})`;
     $("init-pct").textContent = `${Math.round(t * 100)}%`;
     while (next < marks.length && t >= marks[next][0]) {
-      const line = document.createElement("div");
-      line.className = "term-line";
-      line.textContent = marks[next][1];
-      log.append(line);
-      log.scrollTop = log.scrollHeight;
+      writer.push(log, marks[next][1], "term-line");
       next += 1;
     }
   });
+  await writer.finished();
   $("init-fill").style.transform = "scaleX(1)";
   $("init-pct").textContent = "100%";
   await wait(400);
@@ -364,12 +436,16 @@ async function startInit() {
 }
 
 async function runFinale(matrix) {
+  await typeText($("finale-kicker"), "LOCATION", 58);
+  await typeText($("finale-title"), "YELLOW LEGOS", 78);
+  await typeText($("finale-sub"), "marker locked", 58);
   const count = $("countdown");
   for (let n = 3; n >= 0; n -= 1) {
-    count.textContent = String(n);
+    const started = performance.now();
     count.classList.remove("pop");
     void count.offsetWidth;
     count.classList.add("pop");
+    await typeText(count, String(n), 40);
     if (n === 0) {
       matrix.setTone("red");
       document.body.classList.add("alert");
@@ -377,12 +453,13 @@ async function runFinale(matrix) {
       break;
     }
     play("tock");
-    await wait(1000);
+    await wait(Math.max(0, 1000 - (performance.now() - started)));
   }
 
   await wait(700);
   $("finale-place").hidden = true;
   $("finale-luck").hidden = false;
+  await typeText($("finale-luck"), "GOODLUCK", 78);
   await wait(2000);
 
   document.body.classList.add("shutoff");
@@ -398,6 +475,7 @@ async function runFinale(matrix) {
   $("finale-done").hidden = false;
   document.body.classList.remove("blackout");
   play("reveal");
+  await typeText($("finale-done"), "HACK FINISHED", 72);
 }
 
 async function runSecret() {
@@ -411,7 +489,8 @@ async function runSecret() {
   $("finale-done").hidden = true;
   $("finale-secret").hidden = false;
   show("screen-reveal");
-  await wait(3200);
+  await typeText($("finale-secret"), "YOU WERE NEVER SUPPOSED TO FIND THIS", 48);
+  await wait(2200);
   document.body.classList.add("shutoff");
   play("powerdown");
   await wait(800);
@@ -420,6 +499,13 @@ async function runSecret() {
 
 function boot() {
   matrix = startMatrix($("rain"));
+  const wake = () => unlockAudio();
+  window.addEventListener("pointerdown", wake);
+  window.addEventListener("keydown", wake);
+  typeIntro();
+  wireKeyNoise($("user-input"));
+  wireKeyNoise($("pass-input"));
+  wireKeyNoise($("term-input"));
 
   $("start-btn").addEventListener("click", () => {
     if (flowStarted) return;
@@ -456,7 +542,9 @@ function boot() {
       return;
     }
     play("deny");
+    loginMisses += 1;
     $("login-error").textContent = "ACCESS DENIED";
+    if (loginMisses >= 3) $("login-hint").hidden = false;
     shake($("login-form"));
   });
 

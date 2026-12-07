@@ -9,7 +9,7 @@ function pick() {
 }
 
 export function startMatrix(canvas) {
-  const ctx = canvas.getContext("2d");
+  const ctx = canvas.getContext("2d", { alpha: false });
   let width = 0;
   let height = 0;
   let dpr = 1;
@@ -22,9 +22,9 @@ export function startMatrix(canvas) {
   let raf = 0;
 
   function glyphColor(hot) {
-    if (tone === "red") return hot ? "#ffe4e2" : "#ff2d2d";
-    if (tone === "blue") return hot ? "#e8f4ff" : "#3d8cff";
-    return hot ? "#e7fff1" : "#3dff78";
+    if (tone === "red") return hot ? "#ff7a72" : "#e01212";
+    if (tone === "blue") return hot ? "#7eb6ff" : "#1f6fe0";
+    return hot ? "#7dffa6" : "#14e060";
   }
 
   function trailColor(fade) {
@@ -143,7 +143,8 @@ export function startMatrix(canvas) {
     last = now;
 
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const fade = 1 - Math.exp(-dt * 1.65);
+    const fade = 1 - Math.exp(-dt * 5.2);
+    ctx.globalCompositeOperation = "source-over";
     ctx.fillStyle = `rgba(0, 0, 0, ${fade})`;
     ctx.fillRect(0, 0, width, height);
     ctx.font = `${fontSize}px ${FONT}`;
@@ -155,6 +156,8 @@ export function startMatrix(canvas) {
       while (col.row < row) {
         col.row += 1;
         stamp(col, col.row * fontSize);
+        ctx.fillStyle = "#000";
+        ctx.fillRect(col.x, (col.row - 7) * fontSize, pitch, fontSize + 1);
       }
       if (col.y > height + fontSize * 4) {
         col.y = -Math.random() * height * 0.45;

@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Tower Heist</title>
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect fill='%23000' width='32' height='32'/%3E%3Ctext x='4' y='24' fill='%2339ff74' font-size='22' font-family='monospace'%3E%E3%82%A6%3C/text%3E%3C/svg%3E" />
-    <script type="module" crossorigin src="./assets/index-OHNMejeM.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-015tV3LW.css">
+    <script type="module" crossorigin src="./assets/index-CuugkW3P.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-U6-6tsWz.css">
   </head>
   <body>
     <canvas id="rain" aria-hidden="true"></canvas>
@@ -18,8 +18,8 @@
     <main class="stage">
       <section class="panel active" id="screen-title">
         <div class="title-block">
-          <p class="kicker">TOWER HEIST</p>
-          <button id="start-btn" type="button">START HEIST</button>
+          <p class="kicker"><span class="title-type"><span class="type-sizer">TOWER HEIST</span><span id="title-kicker" class="live"></span></span></p>
+          <button id="start-btn" type="button" aria-label="START HACK"><span class="title-type"><span class="type-sizer">START HACK</span><span id="start-label" class="live"></span></span></button>
         </div>
       </section>
 
@@ -44,7 +44,7 @@
           <label>
             PASSWORD
             <input id="pass-input" name="secret" type="password" autocomplete="new-password" spellcheck="false" />
-            <span class="pass-hint">DoB</span>
+            <span id="login-hint" class="pass-hint" hidden>THE DAY YOU WERE BORN</span>
           </label>
           <p id="login-error" class="form-error" aria-live="polite"></p>
           <button type="submit">SIGN IN</button>
@@ -95,14 +95,14 @@
       <section class="panel" id="screen-reveal">
         <div class="reveal">
           <div id="finale-place">
-            <p class="kicker">LOCATION</p>
-            <h1>YELLOW LEGOS</h1>
-            <p class="reveal-sub">marker locked</p>
-            <p id="countdown" class="countdown" aria-live="polite">3</p>
+            <p class="kicker" id="finale-kicker"></p>
+            <h1 id="finale-title"></h1>
+            <p class="reveal-sub" id="finale-sub"></p>
+            <p id="countdown" class="countdown" aria-live="polite"></p>
           </div>
-          <h1 id="finale-luck" class="luck" hidden>GOODLUCK</h1>
-          <h1 id="finale-secret" class="secret-line" hidden>YOU WERE NEVER SUPPOSED TO FIND THIS</h1>
-          <h1 id="finale-done" hidden>HACK FINISHED</h1>
+          <h1 id="finale-luck" class="luck" hidden></h1>
+          <h1 id="finale-secret" class="secret-line" hidden></h1>
+          <h1 id="finale-done" hidden></h1>
         </div>
       </section>
     </main>
